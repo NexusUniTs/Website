@@ -1,0 +1,17 @@
+<ul class="nav navbar-nav ml-auto align-items-center nexus-access-nav">
+    <li class="nav-item">
+        <a class="nav-link nav-btn-outline" href="{{ url_for('index') }}" target="_blank" rel="noopener noreferrer" title="Apri il sito pubblico NEXUS in una nuova scheda">
+            <i class="fa fa-external-link mr-1" aria-hidden="true"></i> Visualizza Sito
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link nav-btn-outline" href="{{ url_for('change_password') }}" title="Modifica la password dell'amministratore">
+            <i class="fa fa-key mr-1" aria-hidden="true"></i> Sicurezza
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link nav-btn-danger" href="{{ url_for('logout') }}" title="Disconnettiti dall'area di amministrazione">
+            <i class="fa fa-sign-out mr-1" aria-hidden="true"></i> Esci
+        </a>
+    </li>
+</ul>

@@ -3,235 +3,390 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>NEXUS Admin // Gestione Media Progetto</title>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
-    <style>
-        :root {
-            --bg-deep: #081839;
-            --bg-card: #0d2652;
-            --border-color: #1a91f7;
-            --cyan: #00f0ff;
-            --magenta: #ff007f;
-            --text-light: #f0f6fc;
-            --text-muted: #9fb5d6;
-        }
-        body {
-            background-color: var(--bg-deep);
-            color: var(--text-light);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            min-height: 100vh;
-            padding-bottom: 60px;
-        }
-        .header-bar {
-            background: rgba(8, 24, 57, 0.95);
-            border-bottom: 1px solid var(--border-color);
-            padding: 16px 0;
-            margin-bottom: 30px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
-        }
-        .header-title {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1.4rem;
-            letter-spacing: 1px;
-            color: #fff;
-            margin: 0;
-        }
-        .media-card {
-            background: var(--bg-card);
-            border: 1px solid rgba(26, 145, 247, 0.4);
-            border-radius: 8px;
-            padding: 24px;
-            margin-bottom: 24px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-        }
-        .media-card h3 {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1.15rem;
-            color: var(--cyan);
-            border-bottom: 1px solid rgba(26, 145, 247, 0.2);
-            padding-bottom: 12px;
-            margin-bottom: 20px;
-        }
-        .form-control {
-            background: #081839;
-            border: 1px solid #1a91f7;
-            color: #fff;
-        }
-        .form-control:focus {
-            background: #06152e;
-            color: #fff;
-            border-color: var(--cyan);
-            box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
-        }
-        .gallery-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-            gap: 16px;
-            margin-top: 15px;
-        }
-        .gallery-item {
-            background: #081839;
-            border: 1px solid rgba(26, 145, 247, 0.3);
-            border-radius: 6px;
-            overflow: hidden;
-            position: relative;
-            text-align: center;
-        }
-        .gallery-item img {
-            width: 100%;
-            height: 130px;
-            object-fit: cover;
-            display: block;
-        }
-        .gallery-item .item-footer {
-            padding: 8px;
-            background: rgba(0, 0, 0, 0.5);
-        }
-        .btn-cyan {
-            background: var(--cyan);
-            color: #081839;
-            font-weight: 700;
-            border: none;
-        }
-        .btn-cyan:hover {
-            background: #55b5ff;
-            color: #000;
-        }
-    </style>
+    <meta name="color-scheme" content="dark">
+    <title>Gestione Media — {{ project.title }} | NEXUS Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('admin.static', filename='bootstrap/bootstrap4/css/bootstrap.min.css', v='4.2.1') }}">
+    <link rel="stylesheet" href="{{ url_for('admin.static', filename='admin/css/bootstrap4/admin.css', v='1.1.1') }}">
+    <link rel="stylesheet" href="{{ url_for('admin.static', filename='bootstrap/bootstrap4/css/font-awesome.min.css', v='4.7.0') }}">
+    {% include 'admin/_nexus_styles.html' %}
 </head>
 <body>
-
-    <header class="header-bar">
-        <div class="container d-flex justify-content-between align-items-center">
-            <div>
-                <a href="{{ url_for('project.index_view') }}" class="btn btn-outline-info btn-sm mr-3">← Torna alla Tabella Progetti</a>
-                <span class="header-title">NEXUS MEDIA MANAGER // {{ project.title }}</span>
-            </div>
-            <div>
-                <a href="{{ url_for('project.edit_view', id=project.id, url='/admin/project/') }}" class="btn btn-secondary btn-sm mr-2">✏ Modifica Testi</a>
-                <a href="/project/{{ project.id }}" target="_blank" class="btn btn-outline-light btn-sm">👁 Guarda sul Sito ↗</a>
-            </div>
-        </div>
-    </header>
+    {% set safe_video = project.video_url|safe_media_url %}
+    {% set yt_embed = project.video_url|youtube_embed %}
 
     <div class="container">
+        <nav class="navbar navbar-expand-lg navbar-dark nexus-navbar mb-3" role="navigation" aria-label="Menu amministrativo">
+            <a class="navbar-brand" href="{{ url_for('admin.index') }}">
+                <span class="brand-nexus">NEXUS</span>
+                <span class="brand-badge">// ADMIN</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#upload-navbar-collapse"
+                    aria-controls="upload-navbar-collapse" aria-expanded="false" aria-label="Apri menu di navigazione">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="upload-navbar-collapse">
+                <ul class="nav navbar-nav mr-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin.index') }}">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('teammember.index_view') }}">Membri Team</a>
+                    </li>
+                    <li class="nav-item active">
+                        <a class="nav-link active" href="{{ url_for('project.index_view') }}">Progetti</a>
+                    </li>
+                </ul>
+                {% include 'admin/_access_nav.html' %}
+            </div>
+        </nav>
+
+        <header class="cyber-card mb-4">
+            <div class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap" style="gap: 16px;">
+                <div>
+                    <div class="cyber-eyebrow">// GESTIONE CONTENUTI MULTIMEDIALI</div>
+                    <h1 class="mt-1 mb-0" style="font-size: 1.45rem; font-weight: 800;">{{ project.title }}</h1>
+                </div>
+                <div class="d-flex flex-wrap" style="gap: 10px;">
+                    <a href="{{ url_for('project.index_view') }}" class="btn-cyber-outline btn-cyber-sm">
+                        <i class="fa fa-arrow-left" aria-hidden="true"></i> Tabella Progetti
+                    </a>
+                    <a href="{{ url_for('project.edit_view', id=project.id, url=url_for('project.index_view')) }}" class="btn-cyber-outline btn-cyber-sm">
+                        <i class="fa fa-pencil" aria-hidden="true"></i> Modifica Testi
+                    </a>
+                    <a href="{{ url_for('project_detail', project_id=project.id) }}" target="_blank" rel="noopener noreferrer" class="btn-cyber-primary btn-cyber-sm btn-cyber-hud">
+                        <i class="fa fa-external-link" aria-hidden="true"></i> Vedi sul Sito
+                    </a>
+                </div>
+            </div>
+        </header>
+
         <!-- Flash messages -->
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
                 {% for category, message in messages %}
-                    <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }} alert-dismissible fade show" role="alert">
+                    {% set alert_cls = 'success' if category == 'success' else ('info' if category in ['info', 'message'] else 'danger') %}
+                    <div class="alert alert-{{ alert_cls }} alert-dismissible fade show" role="alert">
+                        <i class="fa {{ 'fa-check-circle' if alert_cls == 'success' else ('fa-info-circle' if alert_cls == 'info' else 'fa-exclamation-triangle') }} mr-2" aria-hidden="true"></i>
                         {{ message }}
-                        <button type="button" class="close" data-dismiss="alert">&times;</button>
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Chiudi avviso">&times;</button>
                     </div>
                 {% endfor %}
             {% endif %}
         {% endwith %}
 
-        <div class="row">
+        <main class="row">
             <!-- SEZIONE VIDEO -->
-            <div class="col-lg-6">
-                <div class="media-card">
-                    <h3>🎬 Video Dimostrativo del Progetto</h3>
-                    <p class="text-muted">Il video appare come background animato o riquadro demo nella pagina del progetto.</p>
+            <div class="col-lg-6 mb-4">
+                <section class="card cyber-card h-100">
+                    <div class="card-body p-4">
+                        <h2 style="font-size: 1.15rem; color: var(--nexus-cyan) !important; border-bottom: 1px solid rgba(56, 124, 217, 0.35); padding-bottom: 12px;">
+                            <i class="fa fa-film mr-2" aria-hidden="true"></i>Video Dimostrativo del Progetto
+                        </h2>
+                        <p style="color: var(--nexus-text-secondary); font-size: 0.92rem;">
+                            Il video viene mostrato nel riquadro dimostrativo della scheda progetto (MP4, WebM, MOV fino a 250 MB, link diretto o URL YouTube).
+                        </p>
 
-                    {% if project.video_url %}
-                        <div class="mb-3 p-3 bg-dark rounded border border-info">
-                            <p class="mb-2 text-info font-weight-bold">✓ Video attualmente attivo:</p>
-                            <code class="d-block mb-3 text-break text-light">{{ project.video_url }}</code>
-                            
-                            <div class="embed-responsive embed-responsive-16by9 mb-3 rounded overflow-hidden">
-                                <video controls class="embed-responsive-item" style="background:#000;">
-                                    <source src="{{ project.video_url }}">
-                                    Il tuo browser non supporta il tag video.
-                                </video>
+                        {% if project.video_url %}
+                            <div class="cyber-subpanel mb-4">
+                                <p class="mb-2 font-weight-bold" style="color: var(--nexus-green-text);">
+                                    <i class="fa fa-check-circle mr-1" aria-hidden="true"></i> Video attualmente attivo:
+                                </p>
+                                <code class="d-block mb-3 text-break" style="color: var(--nexus-cyan-text);">{{ project.video_url }}</code>
+
+                                {% if yt_embed %}
+                                    <div class="embed-responsive embed-responsive-16by9 mb-3 rounded overflow-hidden" style="border: 1px solid var(--nexus-border-ui);">
+                                        <iframe class="embed-responsive-item" src="{{ yt_embed }}" title="Anteprima video {{ project.title }}" allowfullscreen loading="lazy"></iframe>
+                                    </div>
+                                {% elif safe_video %}
+                                    <div class="embed-responsive embed-responsive-16by9 mb-3 rounded overflow-hidden" style="border: 1px solid var(--nexus-border-ui); background: #000;">
+                                        <video controls class="embed-responsive-item" style="background:#000;">
+                                            <source src="{{ safe_video }}">
+                                            Il tuo browser non supporta il tag video.
+                                        </video>
+                                    </div>
+                                {% else %}
+                                    <div class="alert alert-danger mb-3">
+                                        <i class="fa fa-exclamation-triangle mr-1" aria-hidden="true"></i>
+                                        L'URL video attuale non utilizza uno schema sicuro (<code>http://</code>, <code>https://</code> o <code>/static/</code>). Sostituiscilo o rimuovilo.
+                                    </div>
+                                {% endif %}
+
+                                <form method="post" onsubmit="return confirm('Sei sicuro di voler rimuovere il video da questo progetto?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="action" value="remove_video">
+                                    <button type="submit" class="btn-cyber-danger btn-cyber-sm">
+                                        <i class="fa fa-trash" aria-hidden="true"></i> Rimuovi Video
+                                    </button>
+                                </form>
                             </div>
+                        {% else %}
+                            <div class="cyber-subpanel text-center py-4 mb-4">
+                                <i class="fa fa-video-camera" style="font-size: 2rem; color: var(--nexus-cyan-text);" aria-hidden="true"></i>
+                                <p class="mt-2 mb-0" style="color: var(--nexus-text-secondary);">Nessun video associato a questo progetto.</p>
+                            </div>
+                        {% endif %}
 
-                            <form method="post" onsubmit="return confirm('Sei sicuro di voler rimuovere il video da questo progetto?');">
+                        <!-- Form Carica Video -->
+                        <div class="pt-3" style="border-top: 1px solid rgba(56, 124, 217, 0.35);">
+                            <h3 style="font-size: 1rem; color: #ffffff !important; margin-bottom: 14px !important;">
+                                Aggiorna Video (File Locale o URL)
+                            </h3>
+                            <form method="post" enctype="multipart/form-data" id="videoUploadForm">
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                <input type="hidden" name="action" value="remove_video">
-                                <button type="submit" class="btn btn-danger btn-sm">🗑 Rimuovi Video</button>
+                                <input type="hidden" name="action" value="upload_video">
+
+                                <div class="form-group">
+                                    <label for="videoFileInput">Carica file video (MP4, WebM, MOV, M4V — max 250 MB):</label>
+                                    <div class="cyber-dropzone" data-dropzone="video">
+                                        <input
+                                            type="file"
+                                            id="videoFileInput"
+                                            name="video_file"
+                                            accept=".mp4,.webm,.mov,.m4v"
+                                            class="cyber-dropzone__input"
+                                            aria-describedby="videoDropHint">
+                                        <i class="fa fa-cloud-upload cyber-dropzone__icon" aria-hidden="true"></i>
+                                        <div class="cyber-dropzone__title">Trascina qui il video oppure clicca per scegliere</div>
+                                        <p id="videoDropHint" class="cyber-dropzone__hint">Formati supportati: MP4, WebM, MOV, M4V · Dimensione massima: 250 MB</p>
+                                        <div class="cyber-dropzone__preview" id="videoPreview" role="status" aria-live="polite"></div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="videoUrlInput">Oppure inserisci URL esterno (link diretto MP4/WebM o YouTube):</label>
+                                    <input
+                                        type="text"
+                                        id="videoUrlInput"
+                                        name="video_url"
+                                        class="form-control"
+                                        inputmode="url"
+                                        autocorrect="off"
+                                        autocapitalize="none"
+                                        spellcheck="false"
+                                        placeholder="https://www.youtube.com/watch?v=... oppure https://.../video.mp4"
+                                        value="{{ project.video_url if project.video_url and not project.video_url.startswith('/static') else '' }}">
+                                    <small class="form-text">Se selezioni un file video locale qui sopra, il file caricato avrà la precedenza sull'URL testuale.</small>
+                                </div>
+
+                                <button type="submit" class="btn-cyber-primary btn-cyber-hud btn-block">
+                                    <i class="fa fa-upload" aria-hidden="true"></i> Salva / Aggiorna Video
+                                </button>
                             </form>
                         </div>
-                    {% else %}
-                        <div class="alert alert-secondary text-center py-4 mb-3">
-                            <span style="font-size: 2rem;">📹</span>
-                            <p class="mt-2 mb-0">Nessun video associato a questo progetto.</p>
-                        </div>
-                    {% endif %}
-
-                    <!-- Form Carica Video -->
-                    <div class="mt-4 pt-3 border-top border-secondary">
-                        <h5 class="text-light mb-3">Carica nuovo file video (MP4, WebM, MOV)</h5>
-                        <form method="post" enctype="multipart/form-data">
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <input type="hidden" name="action" value="upload_video">
-                            
-                            <div class="form-group">
-                                <label class="text-muted">Seleziona file dal computer (fino a 250 MB):</label>
-                                <input type="file" name="video_file" accept=".mp4,.webm,.mov,.m4v" class="form-control-file p-2 border border-secondary rounded">
-                            </div>
-
-                            <div class="form-group">
-                                <label class="text-muted">Oppure inserisci URL esterno (YouTube o link diretto):</label>
-                                <input type="text" name="video_url" class="form-control" placeholder="https://..." value="{{ project.video_url if project.video_url and not project.video_url.startswith('/static') else '' }}">
-                            </div>
-
-                            <button type="submit" class="btn btn-cyan btn-block mt-3">⬆ Salva / Aggiorna Video</button>
-                        </form>
                     </div>
-                </div>
+                </section>
             </div>
 
             <!-- SEZIONE FOTO / GALLERIA -->
-            <div class="col-lg-6">
-                <div class="media-card">
-                    <h3>📷 Galleria Foto del Robot</h3>
-                    <p class="text-muted">La prima immagine della galleria viene utilizzata in automatico come copertina nella homepage.</p>
+            <div class="col-lg-6 mb-4">
+                <section class="card cyber-card cyber-card--magenta h-100">
+                    <div class="card-body p-4">
+                        <h2 style="font-size: 1.15rem; color: var(--nexus-magenta-text) !important; border-bottom: 1px solid rgba(56, 124, 217, 0.35); padding-bottom: 12px;">
+                            <i class="fa fa-picture-o mr-2" aria-hidden="true"></i>Galleria Foto del Robot
+                        </h2>
+                        <p style="color: var(--nexus-text-secondary); font-size: 0.92rem;">
+                            La prima immagine della galleria viene utilizzata automaticamente come copertina nella homepage.
+                        </p>
 
-                    <!-- Form Carica Foto -->
-                    <form method="post" enctype="multipart/form-data" class="mb-4 p-3 bg-dark rounded border border-secondary">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <input type="hidden" name="action" value="upload_images">
-                        
-                        <div class="form-group mb-2">
-                            <label class="text-light font-weight-bold">Seleziona una o più foto (JPG, PNG, WebP):</label>
-                            <input type="file" name="image_files" accept=".jpg,.jpeg,.png,.webp,.gif" multiple class="form-control-file p-2 border border-info rounded">
-                            <small class="form-text text-muted">Puoi selezionare più file contemporaneamente tenendo premuto Ctrl o Cmd.</small>
-                        </div>
-                        <button type="submit" class="btn btn-cyan btn-sm mt-2">⬆ Aggiungi Foto alla Galleria</button>
-                    </form>
+                        <!-- Form Carica Foto -->
+                        <form method="post" enctype="multipart/form-data" class="cyber-subpanel mb-4" id="imageUploadForm">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="action" value="upload_images">
 
-                    <!-- Elenco Foto Attuali -->
-                    <h5 class="text-light mb-3">Foto Attuali ({{ images|length }})</h5>
-                    {% if images and images|length > 0 %}
-                        <div class="gallery-grid">
-                            {% for img in images %}
-                                <div class="gallery-item">
-                                    <img src="{{ url_for('static', filename='images/projects/' ~ img) }}" alt="Foto progetto">
-                                    <div class="item-footer d-flex justify-content-between align-items-center">
-                                        <small class="text-muted text-truncate" style="max-width: 100px;">{{ img.split('/')[-1] }}</small>
-                                        <form method="post" onsubmit="return confirm('Eliminare questa foto dalla galleria?');" class="m-0">
-                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                            <input type="hidden" name="action" value="remove_image">
-                                            <input type="hidden" name="image_path" value="{{ img }}">
-                                            <button type="submit" class="btn btn-danger btn-xs py-0 px-1" title="Elimina foto">&times;</button>
-                                        </form>
-                                    </div>
+                            <div class="form-group mb-3">
+                                <label for="imageFilesInput">Seleziona una o più foto (JPG, PNG, WebP, GIF — max 250 MB totali):</label>
+                                <div class="cyber-dropzone" data-dropzone="images">
+                                    <input
+                                        type="file"
+                                        id="imageFilesInput"
+                                        name="image_files"
+                                        accept=".jpg,.jpeg,.png,.webp,.gif"
+                                        multiple
+                                        class="cyber-dropzone__input"
+                                        aria-describedby="imageDropHint">
+                                    <i class="fa fa-picture-o cyber-dropzone__icon" aria-hidden="true"></i>
+                                    <div class="cyber-dropzone__title">Trascina qui le immagini oppure clicca per sfogliare</div>
+                                    <p id="imageDropHint" class="cyber-dropzone__hint">Selezione multipla supportata (JPG, PNG, WebP, GIF · max 250 MB)</p>
+                                    <div class="cyber-dropzone__preview" id="imagesPreview" role="status" aria-live="polite"></div>
                                 </div>
-                            {% endfor %}
-                        </div>
-                    {% else %}
-                        <div class="alert alert-secondary text-center py-4">
-                            <p class="mb-0">Nessuna foto presente in questo progetto.</p>
-                        </div>
-                    {% endif %}
-                </div>
+                            </div>
+                            <button type="submit" class="btn-cyber-primary btn-cyber-hud btn-cyber-sm">
+                                <i class="fa fa-plus-circle" aria-hidden="true"></i> Carica Foto nella Galleria
+                            </button>
+                        </form>
+
+                        <!-- Elenco Foto Attuali -->
+                        <h3 style="font-size: 1rem; color: #ffffff !important; margin-bottom: 12px !important;">
+                            Foto Attuali ({{ images|length }})
+                        </h3>
+                        {% if images and images|length > 0 %}
+                            <div class="gallery-grid">
+                                {% for img in images %}
+                                    <div class="gallery-item">
+                                        <img src="{{ url_for('static', filename='images/projects/' ~ img) }}" alt="Foto progetto {{ project.title }} ({{ loop.index }})">
+                                        <div class="item-footer">
+                                            <span class="item-name" title="{{ img }}">{{ img.split('/')[-1] }}</span>
+                                            <form method="post" onsubmit="return confirm('Eliminare questa foto dalla galleria?');" class="m-0">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <input type="hidden" name="action" value="remove_image">
+                                                <input type="hidden" name="image_path" value="{{ img }}">
+                                                <button type="submit" class="btn-cyber-danger btn-cyber-sm" style="padding: 4px 10px; min-width: 32px; min-height: 30px;" aria-label="Elimina foto {{ img.split('/')[-1] }}" title="Elimina foto">
+                                                    <i class="fa fa-trash" aria-hidden="true"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="cyber-subpanel text-center py-4">
+                                <i class="fa fa-camera" style="font-size: 1.8rem; color: var(--nexus-magenta-text);" aria-hidden="true"></i>
+                                <p class="mt-2 mb-0" style="color: var(--nexus-text-secondary);">Nessuna foto presente in questo progetto.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </section>
             </div>
-        </div>
+        </main>
     </div>
 
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('admin.static', filename='vendor/jquery.min.js', v='3.5.1') }}"></script>
+    <script src="{{ url_for('admin.static', filename='bootstrap/bootstrap4/js/popper.min.js') }}"></script>
+    <script src="{{ url_for('admin.static', filename='bootstrap/bootstrap4/js/bootstrap.min.js', v='4.2.1') }}"></script>
+    <script>
+        (function() {
+            var MAX_BYTES = 250 * 1024 * 1024;
+            var ALLOWED_VIDEO_EXTS = ['mp4', 'webm', 'mov', 'm4v'];
+            var ALLOWED_IMAGE_EXTS = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+            var activeObjectUrls = [];
+
+            function getExt(filename) {
+                var idx = (filename || '').lastIndexOf('.');
+                return idx !== -1 ? filename.slice(idx + 1).toLowerCase() : '';
+            }
+
+            function formatBytes(bytes) {
+                if (!bytes) return '0 B';
+                if (bytes < 1024) return bytes + ' B';
+                if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+                return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+            }
+
+            function clearObjectUrls() {
+                while (activeObjectUrls.length) {
+                    URL.revokeObjectURL(activeObjectUrls.pop());
+                }
+            }
+
+            function renderVideoPreview(files, container) {
+                container.textContent = '';
+                if (!files || !files.length) return;
+                var file = files[0];
+                var pill = document.createElement('div');
+                var tooBig = file.size > MAX_BYTES;
+                var badExt = ALLOWED_VIDEO_EXTS.indexOf(getExt(file.name)) === -1;
+                pill.className = 'dropzone-file-pill' + ((tooBig || badExt) ? ' dropzone-file-pill--error' : '');
+                var msg = file.name + ' (' + formatBytes(file.size) + ')';
+                if (badExt) msg += ' — Formato non valido (usa MP4, WebM, MOV, M4V)';
+                else if (tooBig) msg += ' — Supera il limite di 250 MB!';
+                pill.textContent = msg;
+                container.appendChild(pill);
+            }
+
+            function renderImagesPreview(files, container) {
+                clearObjectUrls();
+                container.textContent = '';
+                if (!files || !files.length) return;
+
+                var totalBytes = 0;
+                var invalidCount = 0;
+                for (var i = 0; i < files.length; i++) {
+                    totalBytes += files[i].size;
+                    if (ALLOWED_IMAGE_EXTS.indexOf(getExt(files[i].name)) === -1) invalidCount++;
+                }
+                var summary = document.createElement('div');
+                var tooBig = totalBytes > MAX_BYTES;
+                summary.className = 'dropzone-file-pill' + ((tooBig || invalidCount > 0) ? ' dropzone-file-pill--error' : '');
+                var summaryMsg = files.length + ' file selezionati (' + formatBytes(totalBytes) + ')';
+                if (tooBig) summaryMsg += ' — Supera il limite di 250 MB!';
+                if (invalidCount > 0) summaryMsg += ' — ' + invalidCount + ' non in formato immagine valido';
+                summary.textContent = summaryMsg;
+                container.appendChild(summary);
+
+                var grid = document.createElement('div');
+                grid.className = 'dropzone-thumbs';
+                var maxThumbs = Math.min(files.length, 8);
+                for (var j = 0; j < maxThumbs; j++) {
+                    var f = files[j];
+                    var card = document.createElement('div');
+                    card.className = 'dropzone-thumb';
+                    if (f.type && f.type.indexOf('image/') === 0) {
+                        var img = document.createElement('img');
+                        var objUrl = URL.createObjectURL(f);
+                        activeObjectUrls.push(objUrl);
+                        img.src = objUrl;
+                        img.alt = f.name;
+                        card.appendChild(img);
+                    }
+                    var cap = document.createElement('span');
+                    cap.textContent = f.name;
+                    card.appendChild(cap);
+                    grid.appendChild(card);
+                }
+                container.appendChild(grid);
+            }
+
+            document.querySelectorAll('.cyber-dropzone').forEach(function(zone) {
+                var input = zone.querySelector('.cyber-dropzone__input');
+                var mode = zone.getAttribute('data-dropzone');
+                var preview = zone.querySelector('.cyber-dropzone__preview');
+                if (!input || !preview) return;
+
+                input.addEventListener('focus', function() { zone.classList.add('is-focused'); });
+                input.addEventListener('blur', function() { zone.classList.remove('is-focused'); });
+
+                input.addEventListener('change', function() {
+                    if (mode === 'video') renderVideoPreview(input.files, preview);
+                    else renderImagesPreview(input.files, preview);
+                });
+
+                ['dragenter', 'dragover'].forEach(function(evtName) {
+                    zone.addEventListener(evtName, function(e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        zone.classList.add('is-dragover');
+                    });
+                });
+
+                ['dragleave', 'drop'].forEach(function(evtName) {
+                    zone.addEventListener(evtName, function(e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        zone.classList.remove('is-dragover');
+                    });
+                });
+
+                zone.addEventListener('drop', function(e) {
+                    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+                        try {
+                            var dt = new DataTransfer();
+                            var limit = (mode === 'video') ? 1 : e.dataTransfer.files.length;
+                            for (var k = 0; k < limit; k++) {
+                                dt.items.add(e.dataTransfer.files[k]);
+                            }
+                            input.files = dt.files;
+                        } catch (err) {}
+                        if (mode === 'video') renderVideoPreview(input.files, preview);
+                        else renderImagesPreview(input.files, preview);
+                    }
+                });
+            });
+
+            window.addEventListener('beforeunload', clearObjectUrls);
+        })();
+    </script>
 </body>
 </html>

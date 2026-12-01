@@ -3,49 +3,55 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
     <title>Nexus Robotics Team | {{ project.title }}</title>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    
+    {% set raw_status_color = (project.status_color or '')|trim|lower %}
+    {% set safe_status_class = raw_status_color if raw_status_color in ['cyan', 'yellow', 'magenta'] else 'cyan' %}
+    {% set safe_video = project.video_url|safe_media_url %}
+    {% set yt_embed = project.video_url|youtube_embed %}
+
     <div class="project-landing">
         <header class="project-topbar">
             <a href="/#projects" class="btn-back">← Torna ai Progetti</a>
         </header>
-        
+
         <header class="project-hero reveal">
             <div class="project-hero-overlay"></div>
             <!-- Video (hero background) -->
             <video autoplay muted loop playsinline class="project-video" id="projectVideo">
                 <source src="/static/videos/carousel.mp4" type="video/mp4">
             </video>
-            
+
             <div class="project-hero-content">
                 <h1 class="project-title glitch" data-text="{{ project.title }}">{{ project.title }}</h1>
-                <span class="status-badge {{ project.status_color }}">[{{ project.status }}]</span>
+                <span class="status-badge {{ safe_status_class }}">[{{ project.status or 'IN SVILUPPO' }}]</span>
             </div>
             <div class="scroll-indicator">SCROLL <br> ↓</div>
         </header>
 
         <section class="project-details">
             <div class="details-grid">
-                
+
                 <div class="project-info-box reveal">
-                    <h2 class="neon-text">PANORAMICA <span class="{{ project.status_color }}">PROGETTO</span></h2>
+                    <h2 class="neon-text">PANORAMICA <span class="{{ safe_status_class }}">PROGETTO</span></h2>
                     <p class="project-desc">{{ project.long_desc|striptags }}</p>
-                    
+
                     <div class="tech-specs">
-                        {% if project.specs %}
-                            {% set specs_list = project.specs.split('|') %}
-                            {% for spec in specs_list %}
-                                {% set parts = spec.split(':') %}
-                                {% if parts|length == 2 %}
-                                <div class="spec-row"><span>{{ parts[0] }}:</span> <span>{{ parts[1] }}</span></div>
+                        {% if project.specs and ':' in project.specs %}
+                            {% for spec in project.specs.split('|') %}
+                                {% if ':' in spec %}
+                                    {% set parts = spec.split(':', 1) %}
+                                    {% if parts[0].strip() or parts[1].strip() %}
+                                        <div class="spec-row"><span>{{ parts[0].strip() }}:</span> <span>{{ parts[1].strip() }}</span></div>
+                                    {% endif %}
                                 {% endif %}
                             {% endfor %}
                         {% else %}
-                            <div class="spec-row"><span>STATO:</span> <span>IN SVILUPPO</span></div>
+                            <div class="spec-row"><span>STATO:</span> <span>{{ project.status or 'IN SVILUPPO' }}</span></div>
                             <div class="spec-row"><span>PIATTAFORMA:</span> <span>PROTOTIPO</span></div>
                             <div class="spec-row"><span>CONTROLLO:</span> <span>DIGITALE</span></div>
                         {% endif %}
@@ -53,14 +59,25 @@
                 </div>
 
                 <div class="project-visuals reveal">
-                    {% if project.video_url %}
+                    {% if yt_embed %}
+                        <div class="project-media project-video-frame" style="aspect-ratio: 16 / 9;">
+                            <iframe
+                                src="{{ yt_embed }}"
+                                title="Video dimostrativo {{ project.title }}"
+                                style="width: 100%; height: 100%; border: 0; display: block;"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowfullscreen
+                                loading="lazy"></iframe>
+                        </div>
+                    {% elif safe_video %}
                         <div class="project-media project-video-frame">
                             <video autoplay muted loop playsinline controls>
-                                <source src="{{ project.video_url }}" type="video/mp4">
+                                <source src="{{ safe_video }}">
+                                Il tuo browser non supporta il tag video.
                             </video>
                         </div>
                     {% endif %}
-                    
+
                     {% if images %}
                         <div class="project-gallery">
                             {% for img in images %}
@@ -69,14 +86,19 @@
                             </figure>
                             {% endfor %}
                         </div>
-                    {% else %}
+                    {% elif not safe_video and not yt_embed %}
                         <div class="wireframe-box">
                             <div class="scanning-bar"></div>
                             <p class="wireframe-text text-center">[ SCHEDA IN AGGIORNAMENTO ]<br>Foto e documentazione tecnica presto disponibili.</p>
                         </div>
+                    {% else %}
+                        <div class="wireframe-box">
+                            <div class="scanning-bar"></div>
+                            <p class="wireframe-text text-center">[ GALLERIA IN AGGIORNAMENTO ]<br>Foto del robot presto disponibili.</p>
+                        </div>
                     {% endif %}
                 </div>
-                
+
             </div>
         </section>
     </div>

@@ -1,180 +1,268 @@
 {% extends 'admin/base.html' %}
+
+{% block head_meta %}
+    {{ super() }}
+    <meta name="color-scheme" content="dark">
+{% endblock %}
+
 {% block head_css %}
     {{ super() }}
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --nexus-bg: #091a38;
-            --nexus-deep: #06132b;
-            --nexus-surface: #0d2652;
-            --nexus-surface-hover: #13336d;
-            --nexus-border: #1a427f;
-            --nexus-cyan: #00f0ff;
-            --nexus-cyan-dim: #1a91f7;
-            --nexus-magenta: #e02484;
-            --nexus-text: #f0f6fc;
-            --nexus-muted: #a5c2eb;
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+{% endblock %}
+
+{% block head_tail %}
+    {{ super() }}
+    {% include 'admin/_nexus_styles.html' %}
+{% endblock %}
+
+{% block page_body %}
+    <div class="container{% if theme.fluid %}-fluid{% endif %}">
+        <nav class="navbar navbar-expand-lg navbar-dark nexus-navbar mb-3" role="navigation" aria-label="Menu amministrativo">
+            {% block brand %}
+                <a class="navbar-brand" href="{{ url_for('admin.index') }}">
+                    <span class="brand-nexus">NEXUS</span>
+                    <span class="brand-badge">// ADMIN</span>
+                </a>
+            {% endblock %}
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#admin-navbar-collapse"
+                    aria-controls="admin-navbar-collapse" aria-expanded="false" aria-label="Apri menu di navigazione">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="admin-navbar-collapse">
+                {% block main_menu %}
+                    <ul class="nav navbar-nav mr-auto">
+                        {{ layout.menu() }}
+                    </ul>
+                {% endblock %}
+
+                {% block menu_links %}
+                    <ul class="nav navbar-nav navbar-right">
+                        {{ layout.menu_links() }}
+                    </ul>
+                {% endblock %}
+
+                {% block access_control %}
+                    {% include 'admin/_access_nav.html' %}
+                {% endblock %}
+            </div>
+        </nav>
+
+        {% block messages %}
+            {{ layout.messages() }}
+        {% endblock %}
+
+        {% set render_ctx = h.resolve_ctx() %}
+
+        {% block body %}{% endblock %}
+    </div>
+{% endblock %}
+
+{% block tail_js %}
+    {{ super() }}
+    <script>
+        if (typeof jQuery !== 'undefined' && jQuery.fn && jQuery.fn.select2 && jQuery.fn.select2.defaults) {
+            jQuery.extend(jQuery.fn.select2.defaults, {
+                formatNoMatches: function() { return "Nessun risultato trovato"; },
+                formatSearching: function() { return "Ricerca in corso..."; },
+                formatLoadMore: function() { return "Caricamento altri risultati..."; },
+                formatInputTooShort: function(input, min) {
+                    var n = min - input.length;
+                    return "Inserisci ancora " + n + (n === 1 ? " carattere" : " caratteri");
+                },
+                formatInputTooLong: function(input, max) {
+                    var n = input.length - max;
+                    return "Rimuovi " + n + (n === 1 ? " carattere" : " caratteri");
+                },
+                formatSelectionTooBig: function(limit) {
+                    return "Puoi selezionare al massimo " + limit + (limit === 1 ? " elemento" : " elementi");
+                }
+            });
         }
 
-        body {
-            background: var(--nexus-bg) !important;
-            color: var(--nexus-text) !important;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
-            font-size: 0.95rem;
-            line-height: 1.5;
-        }
+        document.addEventListener('DOMContentLoaded', function() {
+            document.documentElement.lang = 'it';
 
-        /* Navbar */
-        .navbar {
-            background: var(--nexus-deep) !important;
-            border-bottom: 2px solid var(--nexus-cyan-dim) !important;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
-            padding: 14px 24px !important;
-        }
-        .navbar-brand {
-            font-family: 'Orbitron', sans-serif !important;
-            letter-spacing: 2px !important;
-            font-weight: 800 !important;
-            color: #ffffff !important;
-            text-shadow: 0 0 10px rgba(0, 240, 255, 0.6) !important;
-            font-size: 1.25rem !important;
-        }
-        .navbar-nav .nav-link {
-            color: var(--nexus-muted) !important;
-            font-size: 0.95rem !important;
-            font-weight: 500 !important;
-            padding: 8px 16px !important;
-            border-radius: 4px !important;
-            transition: all 0.2s ease !important;
-        }
-        .navbar-nav .nav-link:hover, .navbar-nav .active > .nav-link {
-            color: #ffffff !important;
-            background: rgba(26, 145, 247, 0.2) !important;
-        }
+            // Localizza pulsanti submit del form
+            var saveBtn = document.querySelector('input[type="submit"][value="Save"]');
+            if (saveBtn) saveBtn.value = "Salva";
+            var saveAddBtn = document.querySelector('input[name="_add_another"]');
+            if (saveAddBtn) saveAddBtn.value = "Salva e Aggiungi Altro";
+            var saveContBtn = document.querySelector('input[name="_continue_editing"]');
+            if (saveContBtn) saveContBtn.value = "Salva e Continua Modifica";
+            var cancelBtn = document.querySelector('a.btn-danger[role="button"]');
+            if (cancelBtn && cancelBtn.textContent.trim() === "Cancel") cancelBtn.textContent = "Annulla";
 
-        /* Container & Page Header */
-        .container, .container-fluid {
-            padding-top: 25px;
-            padding-bottom: 50px;
-        }
-        h1, h2, h3 {
-            font-family: 'Orbitron', sans-serif !important;
-            color: #ffffff !important;
-            letter-spacing: 1px !important;
-            margin-bottom: 20px !important;
-        }
+            // Localizza tab di navigazione interna (incluso List (N)) e tooltip
+            document.querySelectorAll('.nav-tabs .nav-link').forEach(function(el) {
+                var txt = el.textContent.trim();
+                if (txt === "List" || txt.indexOf("List (") === 0) {
+                    el.textContent = txt.replace(/^List/, "Elenco");
+                } else if (txt === "Create") {
+                    el.textContent = "Crea Nuovo";
+                } else if (txt === "Edit") {
+                    el.textContent = "Modifica";
+                } else if (txt === "Details") {
+                    el.textContent = "Dettagli";
+                }
+                if (el.getAttribute('title') === "Create New Record") {
+                    el.setAttribute('title', "Crea nuovo elemento");
+                }
+            });
 
-        /* Tabs (List, Create) */
-        .nav-tabs {
-            border-bottom: 1px solid var(--nexus-border) !important;
-            margin-bottom: 20px !important;
-        }
-        .nav-tabs .nav-link {
-            background: var(--nexus-deep) !important;
-            color: var(--nexus-muted) !important;
-            border: 1px solid var(--nexus-border) !important;
-            border-bottom: none !important;
-            font-weight: 600 !important;
-            margin-right: 5px !important;
-            border-radius: 6px 6px 0 0 !important;
-        }
-        .nav-tabs .nav-link.active {
-            background: var(--nexus-surface) !important;
-            color: var(--nexus-cyan) !important;
-            border-color: var(--nexus-cyan-dim) !important;
-        }
+            // Localizza eventuale voce Home residua
+            document.querySelectorAll('.navbar-nav .nav-link').forEach(function(el) {
+                if (el.textContent.trim() === "Home") {
+                    el.textContent = "Dashboard";
+                }
+            });
 
-        /* Tabella Dati (Super Leggibile) */
-        .table-responsive {
-            border-radius: 8px !important;
-            border: 1px solid var(--nexus-border) !important;
-            background: var(--nexus-surface) !important;
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3) !important;
-            overflow-x: auto !important;
-        }
-        .table {
-            background: transparent !important;
-            color: var(--nexus-text) !important;
-            margin-bottom: 0 !important;
-        }
-        .table th, .table td {
-            border-top: 1px solid var(--nexus-border) !important;
-            border-bottom: 1px solid var(--nexus-border) !important;
-            padding: 14px 18px !important;
-            vertical-align: middle !important;
-        }
-        .table thead th {
-            background: var(--nexus-deep) !important;
-            color: var(--nexus-cyan) !important;
-            font-family: 'Orbitron', sans-serif !important;
-            font-size: 0.82rem !important;
-            letter-spacing: 1px !important;
-            border-bottom: 2px solid var(--nexus-cyan-dim) !important;
-            text-transform: uppercase !important;
-        }
-        .table-striped tbody tr:nth-of-type(odd) {
-            background-color: rgba(255, 255, 255, 0.02) !important;
-        }
-        .table tbody tr:hover {
-            background-color: var(--nexus-surface-hover) !important;
-        }
+            // Localizza pulsante cerca, reset ricerca e pulsanti filtri
+            var searchBtn = document.querySelector('.form-inline button[type="submit"]');
+            if (searchBtn && searchBtn.textContent.trim() === "Search") {
+                searchBtn.textContent = "Cerca";
+            }
+            var clearSearchLink = document.querySelector('.nav-tabs .form-inline .input-group-text a');
+            if (clearSearchLink) {
+                clearSearchLink.setAttribute('title', 'Cancella ricerca');
+                clearSearchLink.setAttribute('aria-label', 'Cancella ricerca');
+            }
+            var applyFilterBtn = document.querySelector('#filter_form button[type="submit"]');
+            if (applyFilterBtn && applyFilterBtn.textContent.trim() === "Apply") {
+                applyFilterBtn.textContent = "Applica Filtri";
+            }
+            var resetFilterBtn = document.querySelector('#filter_form a.btn');
+            if (resetFilterBtn && resetFilterBtn.textContent.trim() === "Reset Filters") {
+                resetFilterBtn.textContent = "Azzera Filtri";
+            }
 
-        /* Bottoni Azioni e Formattazione */
-        .btn-primary {
-            background: var(--nexus-cyan-dim) !important;
-            border-color: var(--nexus-cyan-dim) !important;
-            color: #ffffff !important;
-            font-weight: 600 !important;
-        }
-        .btn-primary:hover {
-            background: #3ba4ff !important;
-            border-color: #3ba4ff !important;
-            box-shadow: 0 0 10px rgba(26, 145, 247, 0.4) !important;
-        }
-        .btn-danger {
-            background: var(--nexus-magenta) !important;
-            border-color: var(--nexus-magenta) !important;
-        }
-        .btn-info {
-            background: #00adb5 !important;
-            border-color: #00adb5 !important;
-            color: #fff !important;
-        }
+            // Localizza dropdown Azioni, Filtri e dimensione pagina (BS4 gestisce il caret nativamente)
+            document.querySelectorAll('.nav-tabs .dropdown-toggle').forEach(function(btn) {
+                var t = btn.textContent.trim();
+                if (t.indexOf("Add Filter") !== -1) {
+                    btn.innerHTML = '<i class="fa fa-filter mr-1" aria-hidden="true"></i> Aggiungi Filtro';
+                } else if (t.indexOf("With selected") !== -1) {
+                    btn.innerHTML = '<i class="fa fa-check-square-o mr-1" aria-hidden="true"></i> Con selezionati';
+                } else if (/\bitems?\b/i.test(t)) {
+                    btn.textContent = t.replace(/\bitems\b/i, 'elementi').replace(/\bitem\b/i, 'elemento');
+                }
+            });
 
-        /* Form e Input */
-        .card, .form-control, .custom-select {
-            background: var(--nexus-deep) !important;
-            color: #ffffff !important;
-            border: 1px solid var(--nexus-border) !important;
-            border-radius: 6px !important;
-        }
-        .form-control:focus, .custom-select:focus {
-            background: #040e21 !important;
-            color: #ffffff !important;
-            border-color: var(--nexus-cyan) !important;
-            box-shadow: 0 0 8px rgba(0, 240, 255, 0.3) !important;
-        }
-        .form-group label {
-            color: var(--nexus-muted) !important;
-            font-weight: 600 !important;
-            margin-bottom: 6px !important;
-        }
+            document.querySelectorAll('.nav-tabs .dropdown-menu .dropdown-item').forEach(function(item) {
+                var t = item.textContent.trim();
+                if (t === "Delete") {
+                    item.textContent = "Elimina selezionati";
+                } else if (/\bitems?\b/i.test(t)) {
+                    item.textContent = t.replace(/\bitems\b/i, 'elementi').replace(/\bitem\b/i, 'elemento');
+                }
+            });
 
-        /* Paginazione & Filtri */
-        .pagination .page-link {
-            background: var(--nexus-deep) !important;
-            border-color: var(--nexus-border) !important;
-            color: var(--nexus-muted) !important;
-        }
-        .pagination .page-item.active .page-link {
-            background: var(--nexus-cyan-dim) !important;
-            border-color: var(--nexus-cyan-dim) !important;
-            color: #ffffff !important;
-        }
-        .filters .btn {
-            background: var(--nexus-deep) !important;
-            border-color: var(--nexus-border) !important;
-            color: var(--nexus-muted) !important;
-        }
-    </style>
+            // Localizza tooltip e aria-label di tabella, azioni riga, ordinamento e paginazione
+            document.querySelectorAll('.list-buttons-column a.icon').forEach(function(el) {
+                var t = el.getAttribute('title') || '';
+                if (t === 'Edit Record') {
+                    el.setAttribute('title', 'Modifica elemento');
+                    el.setAttribute('aria-label', 'Modifica elemento');
+                } else if (t === 'View Record') {
+                    el.setAttribute('title', 'Visualizza dettagli');
+                    el.setAttribute('aria-label', 'Visualizza dettagli');
+                }
+            });
+            document.querySelectorAll('.list-buttons-column button').forEach(function(el) {
+                if ((el.getAttribute('title') || '') === 'Delete Record') {
+                    el.setAttribute('title', 'Elimina elemento');
+                    el.setAttribute('aria-label', 'Elimina elemento');
+                }
+            });
+            var rowToggle = document.querySelector('.action-rowtoggle');
+            if (rowToggle) {
+                rowToggle.setAttribute('title', 'Seleziona tutte le righe');
+                rowToggle.setAttribute('aria-label', 'Seleziona tutte le righe');
+            }
+            document.querySelectorAll('.action-checkbox').forEach(function(cb) {
+                cb.setAttribute('title', 'Seleziona riga');
+                cb.setAttribute('aria-label', 'Seleziona riga');
+            });
+            document.querySelectorAll('thead th a[title^="Sort by "]').forEach(function(link) {
+                var colName = link.getAttribute('title').slice(8);
+                link.setAttribute('title', 'Ordina per ' + colName);
+            });
+            document.querySelectorAll('.pagination .page-link').forEach(function(link) {
+                var txt = link.textContent.trim();
+                if (txt === '«') link.setAttribute('aria-label', 'Prima pagina');
+                else if (txt === '<') link.setAttribute('aria-label', 'Pagina precedente');
+                else if (txt === '>') link.setAttribute('aria-label', 'Pagina successiva');
+                else if (txt === '»') link.setAttribute('aria-label', 'Ultima pagina');
+            });
+
+            // Localizza messaggi flash standard di Flask-Admin
+            var flashMap = {
+                "Record was successfully created.": "Elemento creato con successo.",
+                "Record was successfully saved.": "Modifiche salvate con successo.",
+                "Record was successfully deleted.": "Elemento eliminato con successo.",
+                "Record does not exist.": "Elemento non trovato.",
+                "Please fix the errors below.": "Correggi gli errori evidenziati prima di salvare."
+            };
+            var prefixMap = [
+                ["Failed to create record.", "Impossibile creare l'elemento."],
+                ["Failed to update record.", "Impossibile aggiornare l'elemento."],
+                ["Failed to delete record.", "Impossibile eliminare l'elemento."],
+                ["Failed to delete records.", "Impossibile eliminare gli elementi."]
+            ];
+            document.querySelectorAll('.alert').forEach(function(alertEl) {
+                alertEl.childNodes.forEach(function(node) {
+                    if (node.nodeType === Node.TEXT_NODE) {
+                        var trimmed = node.textContent.trim();
+                        if (flashMap[trimmed]) {
+                            node.textContent = " " + flashMap[trimmed] + " ";
+                        } else {
+                            for (var i = 0; i < prefixMap.length; i++) {
+                                if (trimmed.indexOf(prefixMap[i][0]) === 0) {
+                                    var rest = trimmed.slice(prefixMap[i][0].length);
+                                    node.textContent = " " + prefixMap[i][1] + rest + " ";
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                });
+            });
+
+            // Migliora messaggio di conferma eliminazione singola in italiano
+            if (window.faHelpers) {
+                window.faHelpers.safeConfirm = function() {
+                    return confirm("Sei sicuro di voler procedere con l'eliminazione definitiva di questo elemento?");
+                };
+            }
+
+            // Localizza conferma e avviso selezione per azioni batch
+            if (window.modelActions && typeof jQuery !== 'undefined') {
+                var confirmationsData = {};
+                var confEl = document.getElementById('actions-confirmation-data');
+                if (confEl) {
+                    try { confirmationsData = JSON.parse(confEl.textContent || '{}'); } catch (e) {}
+                }
+                window.modelActions.execute = function(name) {
+                    var selected = jQuery('input.action-checkbox:checked').length;
+                    if (selected === 0) {
+                        alert("Seleziona almeno un elemento dalla tabella.");
+                        return false;
+                    }
+                    var msg = confirmationsData[name];
+                    if (msg && !confirm(msg)) {
+                        return false;
+                    }
+                    var form = jQuery('#action_form');
+                    jQuery('#action', form).val(name);
+                    jQuery('input.action-checkbox', form).remove();
+                    jQuery('input.action-checkbox:checked').each(function() {
+                        form.append(jQuery(this).clone());
+                    });
+                    form.submit();
+                    return false;
+                };
+            }
+        });
+    </script>
 {% endblock %}

@@ -1,0 +1,115 @@
+{% extends 'admin/master.html' %}
+
+{% block body %}
+<section class="dashboard-header mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap" style="gap: 16px;">
+        <div>
+            <div class="cyber-eyebrow">// CONSOLLE DI CONTROLLO PRINCIPALE</div>
+            <h1 class="mt-1 mb-2" style="font-size: 1.75rem; font-weight: 800;">PANNELLO AMMINISTRATIVO NEXUS</h1>
+            <p class="lead mb-0" style="font-size: 1rem;">
+                Gestisci i membri del team, l'organigramma dei reparti, i progetti robotici e i relativi contenuti multimediali.
+            </p>
+        </div>
+        <div>
+            <a href="{{ url_for('index') }}" target="_blank" rel="noopener noreferrer" class="btn-cyber-outline btn-cyber-hud">
+                <i class="fa fa-external-link" aria-hidden="true"></i> Apri Sito Pubblico
+            </a>
+        </div>
+    </div>
+</section>
+
+<div class="row">
+    <!-- CARD MEMBRI TEAM -->
+    <div class="col-lg-6 col-md-12 mb-4">
+        <article class="card cyber-card cyber-card--interactive h-100">
+            <div class="card-body p-4 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center flex-wrap mb-3" style="gap: 10px;">
+                        <h2 class="mb-0" style="font-size: 1.15rem; color: var(--nexus-cyan) !important;">
+                            <i class="fa fa-users mr-2" aria-hidden="true"></i>MEMBRI DEL TEAM
+                        </h2>
+                        <span class="badge" style="background: rgba(0, 240, 255, 0.14); border: 1px solid rgba(0, 240, 255, 0.55); color: var(--nexus-cyan-text); font-size: 0.92rem; padding: 6px 13px; border-radius: 20px;">
+                            {{ members_count }} Membri
+                        </span>
+                    </div>
+                    <p style="color: var(--nexus-text-secondary); font-size: 0.95rem; margin-bottom: 20px;">
+                        Gestisci le persone del team, i ruoli e la gerarchia aziendale. Sono presenti
+                        <strong style="color: var(--nexus-yellow-text);">{{ leaders_count }} Capi Reparto</strong>.
+                    </p>
+                </div>
+                <div class="card-actions">
+                    <a href="{{ url_for('teammember.index_view') }}" class="btn-cyber-primary btn-cyber-hud">
+                        <i class="fa fa-list" aria-hidden="true"></i> Visualizza Tabella Membri
+                    </a>
+                    <a href="{{ url_for('teammember.create_view') }}" class="btn-cyber-outline">
+                        <i class="fa fa-user-plus" aria-hidden="true"></i> Nuovo Membro
+                    </a>
+                </div>
+            </div>
+        </article>
+    </div>
+
+    <!-- CARD PROGETTI -->
+    <div class="col-lg-6 col-md-12 mb-4">
+        <article class="card cyber-card cyber-card--magenta cyber-card--interactive h-100">
+            <div class="card-body p-4 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center flex-wrap mb-3" style="gap: 10px;">
+                        <h2 class="mb-0" style="font-size: 1.15rem; color: var(--nexus-magenta-text) !important;">
+                            <i class="fa fa-cogs mr-2" aria-hidden="true"></i>PROGETTI ROBOTICI
+                        </h2>
+                        <span class="badge" style="background: rgba(200, 30, 116, 0.18); border: 1px solid rgba(255, 110, 180, 0.6); color: var(--nexus-magenta-text); font-size: 0.92rem; padding: 6px 13px; border-radius: 20px;">
+                            {{ projects_count }} Progetti
+                        </span>
+                    </div>
+                    <p style="color: var(--nexus-text-secondary); font-size: 0.95rem; margin-bottom: 20px;">
+                        Modifica testi, schede tecniche, stato di sviluppo, video demo e gallerie fotografiche per i robot attivi.
+                    </p>
+                </div>
+                <div class="card-actions">
+                    <a href="{{ url_for('project.index_view') }}" class="btn-cyber-primary btn-cyber-hud">
+                        <i class="fa fa-list" aria-hidden="true"></i> Visualizza Tabella Progetti
+                    </a>
+                    <a href="{{ url_for('project.create_view') }}" class="btn-cyber-outline">
+                        <i class="fa fa-plus-circle" aria-hidden="true"></i> Nuovo Progetto
+                    </a>
+                </div>
+            </div>
+        </article>
+    </div>
+</div>
+
+<!-- GUIDA ORGANIZZATIVA -->
+<section class="card cyber-card mt-2">
+    <div class="card-body p-4">
+        <h2 style="font-size: 1.08rem; color: var(--nexus-cyan) !important; margin-bottom: 16px !important;">
+            <i class="fa fa-info-circle mr-2" aria-hidden="true"></i>GUIDA ALL'ORGANIGRAMMA DEI MEMBRI
+        </h2>
+        <div class="row" style="font-size: 0.93rem;">
+            <div class="col-md-6 mb-3 mb-md-0">
+                <div class="cyber-subpanel cyber-subpanel--accent-yellow h-100">
+                    <strong style="color: var(--nexus-yellow-text); font-size: 0.98rem;">
+                        <i class="fa fa-star mr-1" aria-hidden="true"></i> Capi Reparto
+                    </strong>
+                    <p class="mb-0 mt-2" style="color: var(--nexus-text-secondary);">
+                        I Capi Reparto (o Presidenti/Direttori) sono le persone al vertice:
+                        nel form di creazione/modifica basta lasciare <strong>vuoto</strong> il campo <em>"Responsabile Diretto"</em>.
+                        Nella homepage del sito appariranno con il badge <code style="color: var(--nexus-cyan-text);">[ LEAD ]</code> e daranno il nome alla scheda di reparto.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="cyber-subpanel cyber-subpanel--accent-cyan h-100">
+                    <strong style="color: var(--nexus-cyan-text); font-size: 0.98rem;">
+                        <i class="fa fa-user mr-1" aria-hidden="true"></i> Membri del Reparto
+                    </strong>
+                    <p class="mb-0 mt-2" style="color: var(--nexus-text-secondary);">
+                        I membri del reparto selezionano il rispettivo Capo Reparto dal menu a tendina <em>"Responsabile Diretto"</em>.
+                        Verranno automaticamente raggruppati all'interno della card del loro capo reparto nel sito pubblico, con l'ordinamento <code style="color: var(--nexus-cyan-text);">#</code> impostato.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
